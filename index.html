@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Red Ball Definitive Collection</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#140607">
+<style>
+:root{
+  --bg:#140607; --bg2:#1f0b0d; --card:#2a1114; --line:#4a1d22; --red:#e53935; --red2:#ff6f60;
+  --txt:#fbeceb; --mut:#c79a98; --ok:#66bb6a;
+  --cs:76px; --op:.7;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+.screen{position:fixed;inset:0;display:none;flex-direction:column;height:100dvh;
+  padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);
+  padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+.screen.active{display:flex}
+
+/* ---------- Botones ---------- */
+.btn{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+.btn:active{background:#3a171b}
+.btn.primary{background:linear-gradient(#f0463f,#c62828);border-color:#ff8a80;font-weight:700}
+.btn.primary:active{filter:brightness(.9)}
+.btn.icon{padding:8px 11px;min-width:42px}
+.btn.on{border-color:var(--ok);color:var(--ok)}
+
+/* ---------- Menú principal ---------- */
+#menu{overflow-y:auto;background:radial-gradient(120% 70% at 50% 0%,#3a0f12 0%,var(--bg) 60%)}
+.wrap{width:100%;max-width:860px;margin:0 auto;padding:22px 16px 40px}
+.hero{text-align:center;padding:10px 0 18px}
+.ball{width:84px;height:84px;margin:0 auto 12px;border-radius:50%;position:relative;
+  background:radial-gradient(circle at 35% 28%,#ff9b92 0,#e53935 42%,#7f0f0f 100%);box-shadow:0 10px 26px #e5393566, inset -6px -8px 14px #0006}
+.ball::before,.ball::after{content:"";position:absolute;top:30px;width:20px;height:24px;background:#fff;border-radius:50%;border:2px solid #222}
+.ball::before{left:18px}.ball::after{left:42px}
+.ball i{position:absolute;top:40px;width:8px;height:8px;background:#111;border-radius:50%;z-index:2}
+.ball i:nth-child(1){left:31px}.ball i:nth-child(2){left:51px}
+h1{margin:0;font-size:clamp(26px,6vw,40px);letter-spacing:.5px}
+h1 span{color:var(--red2)}
+.hero p{margin:6px 0 0;color:var(--mut)}
+.main-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:6px 0 22px}
+.group h2{font-size:14px;text-transform:uppercase;letter-spacing:1.5px;color:var(--mut);margin:20px 4px 10px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.card{text-align:left;background:linear-gradient(160deg,var(--card),var(--bg2));border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;gap:12px;align-items:center}
+.card:active{transform:scale(.98);border-color:var(--red)}
+.card .dot{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:18px;
+  background:radial-gradient(circle at 35% 28%,#ff9b92,#e53935 50%,#7f0f0f);box-shadow:0 4px 10px #0006}
+.card b{display:block;font-size:16px}
+.card small{color:var(--mut)}
+.searchbar{margin:0 0 10px}
+.searchbar input{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:16px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;margin-bottom:4px;-webkit-overflow-scrolling:touch}
+.chip{flex:none;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:13px;white-space:nowrap}
+.chip.sel{background:var(--red);border-color:#ff8a80}
+.card .dot.sm{font-size:12px}
+.note{margin:22px 4px 0;color:var(--mut);font-size:13px;line-height:1.5;text-align:center}
+.warn{background:#3b2a05;border:1px solid #8a6a12;color:#ffe29a;border-radius:12px;padding:10px 12px;margin:0 0 14px;font-size:14px;line-height:1.45}
+
+/* ---------- Pantalla de juego ---------- */
+#game{background:#000}
+.topbar{display:flex;gap:6px;align-items:center;padding:6px 8px;background:linear-gradient(#2a1013,#1a0809);border-bottom:1px solid var(--line)}
+.topbar .title{flex:1;min-width:0}
+.topbar select{width:100%;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 8px;text-overflow:ellipsis}
+.stage-wrap{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
+.stage{flex:1;min-height:0;position:relative;background:#000}
+.stage ruffle-player,.stage .rp{position:absolute;inset:0;width:100%;height:100%;display:block}
+.overlay{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:20px;background:#000c;z-index:5}
+.overlay.show{display:grid}
+.overlay .box{max-width:520px;line-height:1.5}
+.overlay .spin{width:44px;height:44px;border-radius:50%;border:5px solid #fff3;border-top-color:var(--red2);margin:0 auto 12px;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.overlay code{background:#fff1;padding:1px 5px;border-radius:5px}
+
+#barShow{position:fixed;top:calc(env(safe-area-inset-top) + 6px);left:calc(env(safe-area-inset-left) + 8px);z-index:20;display:flex;gap:6px}
+#barShow[hidden]{display:none}
+#barShow .btn{opacity:.65;border-radius:50%;width:44px;height:44px;padding:0}
+.topbar.collapsed{display:none}
+/* ---------- Controles móviles ---------- */
+.controls{flex:none;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:8px 12px;
+  padding:10px 14px 14px;background:linear-gradient(#0d0405,#1a0709);user-select:none;-webkit-user-select:none;touch-action:none}
+.controls[hidden]{display:none}
+.controls.lefty{flex-direction:row-reverse}
+.pad{display:flex;gap:calc(var(--cs)*.2)}
+.extras{order:-1;width:100%;display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.controls.lefty .extras{order:-1}
+.controls.noextras .extras{display:none}
+.controls:not(.fullx) .xtra{display:none}
+.kb{width:var(--cs);height:var(--cs);border-radius:50%;border:2px solid #ffffff40;background:#ffffff18;color:#fff;font-size:calc(var(--cs)*.38);
+  display:grid;place-items:center;opacity:var(--op);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;padding:0}
+.kb.on{background:#e53935cc;border-color:#fff;transform:scale(.94)}
+.kb.jump{background:#e5393555;border-color:#ff8a80aa}
+.kb.sm{width:auto;height:auto;min-width:44px;border-radius:12px;padding:8px 14px;font-size:15px;font-weight:700}
+@media (orientation:landscape) and (max-height:560px){
+  .controls{position:absolute;inset:0;background:none;padding:8px 18px 10px;pointer-events:none;z-index:4;align-items:flex-end}
+  .controls .kb{pointer-events:auto}
+  .extras{position:absolute;top:8px;right:10px;width:auto;order:0}
+  .topbar{padding:3px 6px}
+  .topbar .btn.icon{padding:5px 9px}
+  .topbar select{padding:6px 6px}
+}
+
+/* ---------- Diálogos ---------- */
+dialog{border:1px solid var(--line);background:var(--bg2);color:var(--txt);border-radius:18px;padding:0;width:min(560px,94vw);max-height:90dvh}
+dialog::backdrop{background:#000a}
+.dhead{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line)}
+.dhead h3{margin:0;font-size:18px}
+.dbody{padding:12px 16px 16px;overflow-y:auto;max-height:calc(90dvh - 70px)}
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tabs .btn{flex:1}
+.tabs .btn.sel{background:var(--red);border-color:#ff8a80}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #ffffff10}
+.row label{flex:1;font-size:15px}
+.row small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+.row select{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px;max-width:55%}
+.row input[type=range]{width:46%;accent-color:var(--red)}
+.row input[type=checkbox]{width:24px;height:24px;accent-color:var(--red)}
+.val{min-width:46px;text-align:right;color:var(--mut);font-size:13px}
+.hint{color:var(--mut);font-size:13px;line-height:1.5;margin:10px 0 0}
+.about p,.about li{font-size:14px;line-height:1.55;color:#e8cfcd}
+.about h4{margin:14px 0 4px}
+.kbd{display:inline-block;background:#fff1;border:1px solid #fff3;border-radius:6px;padding:0 6px;font-size:13px}
+</style>
+</head>
+<body>
+
+<!-- ================= MENÚ PRINCIPAL ================= -->
+<section id="menu" class="screen active">
+  <div class="wrap">
+    <div class="hero">
+      <div class="ball"><i></i><i></i></div>
+      <h1>Red Ball <span>Definitive</span></h1>
+      <p>Colección completa de juegos Flash, con Ruffle</p>
+    </div>
+
+    <div id="fileWarn" class="warn" hidden>
+      Abriste esta página como archivo local (<code>file://</code>): el navegador bloquea la carga de los SWF.
+      Sírvela desde un servidor web (GitHub Pages, Netlify o un servidor local). Mientras tanto puedes usar «Cargar SWF propio».
+    </div>
+
+    <div class="main-actions">
+      <button id="btnContinue" class="btn primary" hidden></button>
+      <button id="btnSettings" class="btn">⚙️ Configuración</button>
+      <button id="btnLoad" class="btn">📂 Cargar SWF propio</button>
+      <button id="btnAbout" class="btn">ℹ️ Cómo jugar</button>
+      <input id="fileInput" type="file" accept=".swf,application/x-shockwave-flash" hidden>
+    </div>
+
+    <div class="searchbar"><input id="search" type="search" placeholder="Buscar juego, edición o mod…" autocomplete="off"></div>
+    <div id="chips" class="chips"></div>
+    <div id="gameList"></div>
+
+    <p class="note">
+      Red Ball: Eugene Fedoseev · FDG Entertainment · Mid Atlantic Engineering. Pack clásico: Tyler Dela Cerna (uso personal, no comercial).
+      Red Ball Definitive Collection: Maximum y la comunidad de speedrun. Emulación: Ruffle.
+    </p>
+  </div>
+</section>
+
+<!-- ================= PANTALLA DE JUEGO ================= -->
+<section id="game" class="screen">
+  <div class="topbar">
+    <button id="gMenu" class="btn icon" title="Menú principal">🏠</button>
+    <button id="gPrev" class="btn icon" title="Juego anterior">◀</button>
+    <div class="title"><select id="gSel" aria-label="Cambiar de juego"></select></div>
+    <button id="gNext" class="btn icon" title="Juego siguiente">▶</button>
+    <button id="gPause" class="btn icon" title="Pausa">⏸</button>
+    <button id="gCtrl" class="btn icon" title="Controles móviles">🎮</button>
+    <button id="gBar" class="btn icon" title="Ocultar barra">⌃</button>
+    <button id="gFull" class="btn icon" title="Pantalla completa">⛶</button>
+    <button id="gSet" class="btn icon" title="Configuración">⚙️</button>
+  </div>
+
+  <div id="barShow" hidden><button id="barShowBtn" class="btn icon" title="Mostrar barra">☰</button><button id="floatSet" class="btn icon" title="Configuración">⚙️</button></div>
+  <div class="stage-wrap">
+    <div id="stage" class="stage">
+      <div id="loading" class="overlay"><div class="box"><div class="spin"></div><div id="loadingTxt">Cargando…</div></div></div>
+      <div id="error" class="overlay"><div class="box">
+        <h3 style="margin-top:0">No se pudo cargar el juego</h3>
+        <div id="errorTxt"></div>
+        <p><button id="errRetry" class="btn primary">Reintentar</button> <button id="errMenu" class="btn">Menú</button></p>
+      </div></div>
+    </div>
+
+    <div id="controls" class="controls" hidden>
+      <div class="extras">
+        <button class="kb sm" data-k="space">Espacio</button>
+        <button class="kb sm" data-k="r">R</button>
+        <button class="kb sm" data-k="p">P</button>
+        <button class="kb sm" data-k="m">M</button>
+        <button class="kb sm xtra" data-k="z">Z</button>
+        <button class="kb sm xtra" data-k="x">X</button>
+        <button class="kb sm xtra" data-k="c">C</button>
+        <button class="kb sm xtra" data-k="enter">Enter</button>
+        <button class="kb sm xtra" data-k="esc">Esc</button>
+      </div>
+      <div class="pad pad-move">
+        <button class="kb" data-k="left" aria-label="Izquierda">◀</button>
+        <button class="kb" data-k="right" aria-label="Derecha">▶</button>
+      </div>
+      <div class="pad pad-act">
+        <button class="kb" data-k="down" aria-label="Abajo">▼</button>
+        <button class="kb jump" data-k="up" aria-label="Saltar">▲</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CONFIGURACIÓN ================= -->
+<dialog id="dlgSettings">
+  <div class="dhead"><h3>⚙️ Configuración</h3><button class="btn icon" data-close>✕</button></div>
+  <div class="dbody">
+    <div class="tabs">
+      <button class="btn sel" data-tab="r">Ruffle</button>
+      <button class="btn" data-tab="c">Controles móviles</button>
+    </div>
+    <div id="setBody"></div>
+    <p id="setHint" class="hint"></p>
+    <p><button id="setReset" class="btn">Restablecer valores</button></p>
+  </div>
+</dialog>
+
+<dialog id="dlgAbout">
+  <div class="dhead"><h3>ℹ️ Cómo jugar</h3><button class="btn icon" data-close>✕</button></div>
+  <div class="dbody about">
+    <h4>Teclado</h4>
+    <p><span class="kbd">←</span> <span class="kbd">→</span> mover · <span class="kbd">↑</span> saltar · <span class="kbd">↓</span> agacharse/acción ·
+       <span class="kbd">Espacio</span> acción · <span class="kbd">R</span> reiniciar nivel · <span class="kbd">P</span> pausa · <span class="kbd">M</span> música
+       (las teclas exactas dependen de cada juego).</p>
+    <h4>Móvil</h4>
+    <p>Los controles táctiles aparecen solos en pantallas táctiles. Puedes activarlos o desactivarlos con el botón 🎮 de la barra superior
+       o en Configuración, y cambiar tamaño, opacidad y modo zurdo. Admiten varios dedos a la vez (por ejemplo correr + saltar).</p>
+    <h4>Cambiar de juego</h4>
+    <p>Usa el selector de la barra superior o los botones ◀ ▶. El botón Atrás del móvil vuelve al menú.</p>
+    <h4>Créditos</h4>
+    <p>Red Ball: Eugene Fedoseev · FDG Entertainment · Mid Atlantic Engineering. Pack compilado por Tyler Dela Cerna.
+       Emulación de Flash: <b>Ruffle</b> (MIT / Apache-2.0).</p>
+  </div>
+</dialog>
+
+<script>
+window.RufflePlayer = window.RufflePlayer || {};
+window.RufflePlayer.config = { publicPath: "ruffle/" };
+</script>
+<script src="ruffle/ruffle.js"></script>
+
+<script>
+(function(){
+"use strict";
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const coarse = matchMedia("(pointer: coarse)").matches;
+
+/* ======================= JUEGOS ======================= */
+const GAMES = [
+{
+"id": "rb1",
+"group": "Clásicos",
+"badge": "1",
+"title": "Red Ball",
+"sub": "17 niveles · el original",
+"file": "extras/classic/RedBall_17Levels.swf",
+"fps": 31,
+"mb": 1.0
+},
+{
+"id": "rb2",
+"group": "Clásicos",
+"badge": "2",
+"title": "Red Ball 2",
+"sub": "25 niveles",
+"file": "extras/classic/redball2.swf",
+"fps": 30,
+"mb": 4.9
+},
+{
+"id": "rb3",
+"group": "Clásicos",
+"badge": "3",
+"title": "Red Ball 3",
+"sub": "Versión Flash",
+"file": "extras/classic/redball3.swf",
+"fps": 30,
+"mb": 10.1
+},
+{
+"id": "rb4a",
+"group": "Clásicos",
+"badge": "4",
+"title": "Red Ball 4 · Vol. 1",
+"sub": "Versión Flash",
+"file": "extras/classic/4v1.swf",
+"fps": 30,
+"mb": 9.3
+},
+{
+"id": "rb4b",
+"group": "Clásicos",
+"badge": "4",
+"title": "Red Ball 4 · Vol. 2",
+"sub": "Versión Flash",
+"file": "extras/classic/4v2.swf",
+"fps": 30,
+"mb": 6.3
+},
+{
+"id": "rb4c",
+"group": "Clásicos",
+"badge": "4",
+"title": "Red Ball 4 · Vol. 3",
+"sub": "Versión Flash",
+"file": "extras/classic/4v3.swf",
+"fps": 30,
+"mb": 5.5
+},
+{
+"id": "rb1p",
+"group": "Experimental · 60 FPS",
+"badge": "60",
+"title": "Red Ball · 60 FPS",
+"sub": "Movimiento interpolado · Verificado",
+"file": "extras/60fps/redball_60fps.swf",
+"fps": 62,
+"mb": 1.0
+},
+{
+"id": "rb2p",
+"group": "Experimental · 60 FPS",
+"badge": "60",
+"title": "Red Ball 2 · 60 FPS",
+"sub": "Movimiento interpolado · Verificado",
+"file": "extras/60fps/redball2_60fps.swf",
+"fps": 60,
+"mb": 4.9
+},
+{
+"id": "rb3p",
+"group": "Experimental · 60 FPS",
+"badge": "60",
+"title": "Red Ball 3 · 60 FPS",
+"sub": "Movimiento interpolado · Sin verificar",
+"file": "extras/60fps/redball3_60fps.swf",
+"fps": 60,
+"mb": 10.1
+},
+{
+"id": "c00",
+"group": "Tournament Editions",
+"badge": "TE",
+"title": "Red Ball",
+"sub": "Tournament Edition",
+"file": "Red Ball - Definitive Collection/Red Ball - Tournament Edition.swf",
+"fps": 31.0,
+"mb": 0.6
+},
+{
+"id": "c01",
+"group": "Tournament Editions",
+"badge": "TE",
+"title": "Red Ball 2",
+"sub": "Tournament Edition",
+"file": "Red Ball - Definitive Collection/Red Ball 2 - Tournament Edition.swf",
+"fps": 30.0,
+"mb": 4.9
+},
+{
+"id": "c02",
+"group": "Tournament Editions",
+"badge": "TE",
+"title": "Red Ball 3",
+"sub": "Tournament Edition",
+"file": "Red Ball - Definitive Collection/Red Ball 3 - Tournament Edition.swf",
+"fps": 30.0,
+"mb": 10.1
+},
+{
+"id": "c03",
+"group": "Tournament Editions",
+"badge": "TE",
+"title": "Red Ball 4 Vol.1",
+"sub": "Tournament Edition",
+"file": "Red Ball - Definitive Collection/Red Ball 4 Vol.1 - Tournament Edition.swf",
+"fps": 30.0,
+"mb": 9.2
+},
+{
+"id": "c04",
+"group": "Tournament Editions",
+"badge": "TE",
+"title": "Red Ball 4 Vol.2",
+"sub": "Tournament Edition",
+"file": "Red Ball - Definitive Collection/Red Ball 4 Vol.2 - Tournament Edition.swf",
+"fps": 30.0,
+"mb": 6.2
+},
+{
+"id": "c05",
+"group": "Tournament Editions",
+"badge": "TE",
+"title": "Red Ball 4 Vol.3",
+"sub": "Tournament Edition",
+"file": "Red Ball - Definitive Collection/Red Ball 4 Vol.3 - Tournament Edition.swf",
+"fps": 30.0,
+"mb": 5.4
+},
+{
+"id": "c06",
+"group": "Tournament Editions",
+"badge": "TE",
+"title": "Red & Blue Balls",
+"sub": "Tournament Edition",
+"file": "Red Ball - Definitive Collection/Red & Blue Balls - Tournament Edition.swf",
+"fps": 30.0,
+"mb": 2.9
+},
+{
+"id": "c07",
+"group": "Tournament Editions",
+"badge": "TE",
+"title": "Red & Blue Balls 2",
+"sub": "Tournament Edition",
+"file": "Red Ball - Definitive Collection/Red & Blue Balls 2 - Tournament Edition.swf",
+"fps": 30.0,
+"mb": 9.3
+},
+{
+"id": "c08",
+"group": "Tournament Editions",
+"badge": "TE",
+"title": "Red & Blue Balls 3",
+"sub": "Tournament Edition",
+"file": "Red Ball - Definitive Collection/Red & Blue Balls 3 - Tournament Edition.swf",
+"fps": 30.0,
+"mb": 9.3
+},
+{
+"id": "c09",
+"group": "Juegos extra",
+"badge": "★",
+"title": "Red Ball 5",
+"sub": "Definitive Edition",
+"file": "Red Ball - Definitive Collection/2. Side Games/Red Ball 5 - Definitive Edition.swf",
+"fps": 60.0,
+"mb": 6.6
+},
+{
+"id": "c10",
+"group": "Juegos extra",
+"badge": "★",
+"title": "Red Ball Hero",
+"sub": "Definitive Edition",
+"file": "Red Ball - Definitive Collection/2. Side Games/Red Ball Hero - Definitive Edition.swf",
+"fps": 30.0,
+"mb": 9.8
+},
+{
+"id": "c11",
+"group": "Mods",
+"badge": "MOD",
+"title": "Kaizo Red Ball",
+"sub": "Mod",
+"file": "Red Ball - Definitive Collection/3. Mods/Kaizo Red Ball.swf",
+"fps": 31.0,
+"mb": 2.0
+},
+{
+"id": "c12",
+"group": "Mods",
+"badge": "MOD",
+"title": "OCBall",
+"sub": "Mod",
+"file": "Red Ball - Definitive Collection/3. Mods/OCBall.swf",
+"fps": 31.0,
+"mb": 0.6
+},
+{
+"id": "c13",
+"group": "Mods",
+"badge": "MOD",
+"title": "Red & Blue Balls - 1 Gem",
+"sub": "Mod",
+"file": "Red Ball - Definitive Collection/3. Mods/Red&Blue Balls - 1 Gem.swf",
+"fps": 30.0,
+"mb": 2.9
+},
+{
+"id": "c14",
+"group": "Mods",
+"badge": "MOD",
+"title": "Red Ball - Nonstop",
+"sub": "Mod",
+"file": "Red Ball - Definitive Collection/3. Mods/Red Ball - Nonstop.swf",
+"fps": 31.0,
+"mb": 0.6
+},
+{
+"id": "c15",
+"group": "Mods",
+"badge": "MOD",
+"title": "Red Ball - RBDALT",
+"sub": "Mod",
+"file": "Red Ball - Definitive Collection/3. Mods/Red Ball - RBDALT.swf",
+"fps": 31.0,
+"mb": 0.7
+},
+{
+"id": "c16",
+"group": "Mods",
+"badge": "MOD",
+"title": "Red Ball - Rick Astley",
+"sub": "Mod",
+"file": "Red Ball - Definitive Collection/3. Mods/Red Ball - Rick Astley.swf",
+"fps": 31.0,
+"mb": 1.9
+},
+{
+"id": "c17",
+"group": "Mods",
+"badge": "MOD",
+"title": "Red Ball - Save States",
+"sub": "Mod",
+"file": "Red Ball - Definitive Collection/3. Mods/Red Ball - Save States.swf",
+"fps": 31.0,
+"mb": 0.5
+},
+{
+"id": "c18",
+"group": "Mods",
+"badge": "MOD",
+"title": "Red Ball 2 - NG+",
+"sub": "Mod",
+"file": "Red Ball - Definitive Collection/3. Mods/Red Ball 2 - NG+.swf",
+"fps": 30.0,
+"mb": 4.9
+},
+{
+"id": "c19",
+"group": "Mods",
+"badge": "MOD",
+"title": "Red Ball 2 - Reverse",
+"sub": "Mod",
+"file": "Red Ball - Definitive Collection/3. Mods/Red Ball 2 - Reverse.swf",
+"fps": 30.0,
+"mb": 4.9
+},
+{
+"id": "c20",
+"group": "Mods",
+"badge": "MOD",
+"title": "Red Ball 3 - Reverse",
+"sub": "Mod",
+"file": "Red Ball - Definitive Collection/3. Mods/Red Ball 3 - Reverse.swf",
+"fps": 30.0,
+"mb": 4.3
+},
+{
+"id": "c21",
+"group": "Mods",
+"badge": "MOD",
+"title": "Red Ball 4 Vol.Nice",
+"sub": "Mod",
+"file": "Red Ball - Definitive Collection/3. Mods/Red Ball 4 Vol.Nice.swf",
+"fps": 30.0,
+"mb": 9.3
+},
+{
+"id": "c22",
+"group": "Mods",
+"badge": "MOD",
+"title": "Red Ball Online v1.1.4",
+"sub": "Mod",
+"file": "Red Ball - Definitive Collection/3. Mods/Red Ball Online v1.1.4.swf",
+"fps": 31.0,
+"mb": 0.7
+},
+{
+"id": "c23",
+"group": "IGT Editions",
+"badge": "IGT",
+"title": "Red Ball",
+"sub": "Definitive IGT Edition",
+"file": "Red Ball - Definitive Collection/4. IGT Editions/Red Ball - Definitive IGT Edition.swf",
+"fps": 31.0,
+"mb": 0.6
+},
+{
+"id": "c24",
+"group": "IGT Editions",
+"badge": "IGT",
+"title": "Red Ball 2",
+"sub": "Definitive IGT Edition",
+"file": "Red Ball - Definitive Collection/4. IGT Editions/Red Ball 2 - Definitive IGT Edition.swf",
+"fps": 30.0,
+"mb": 4.9
+},
+{
+"id": "c25",
+"group": "IGT Editions",
+"badge": "IGT",
+"title": "Red Ball 3",
+"sub": "Definitive IGT Edition",
+"file": "Red Ball - Definitive Collection/4. IGT Editions/Red Ball 3 - Definitive IGT Edition.swf",
+"fps": 30.0,
+"mb": 10.1
+},
+{
+"id": "c26",
+"group": "IGT Editions",
+"badge": "IGT",
+"title": "Red Ball 4 Vol.1",
+"sub": "Definitive IGT Edition",
+"file": "Red Ball - Definitive Collection/4. IGT Editions/Red Ball 4 Vol.1 - Definitive IGT Edition.swf",
+"fps": 30.0,
+"mb": 9.2
+},
+{
+"id": "c27",
+"group": "IGT Editions",
+"badge": "IGT",
+"title": "Red Ball 4 Vol.2",
+"sub": "Definitive IGT Edition",
+"file": "Red Ball - Definitive Collection/4. IGT Editions/Red Ball 4 Vol.2  - Definitive IGT Edition.swf",
+"fps": 30.0,
+"mb": 6.2
+},
+{
+"id": "c28",
+"group": "IGT Editions",
+"badge": "IGT",
+"title": "Red Ball 4 Vol.3",
+"sub": "Definitive IGT Edition",
+"file": "Red Ball - Definitive Collection/4. IGT Editions/Red Ball 4 Vol.3 - Definitive IGT Edition.swf",
+"fps": 30.0,
+"mb": 5.4
+},
+{
+"id": "c29",
+"group": "IGT Editions",
+"badge": "IGT",
+"title": "Red Ball 5",
+"sub": "IGT Edition",
+"file": "Red Ball - Definitive Collection/4. IGT Editions/Red Ball 5 - IGT Edition.swf",
+"fps": 60.0,
+"mb": 6.6
+},
+{
+"id": "c30",
+"group": "IGT Editions",
+"badge": "IGT",
+"title": "Red & Blue Balls",
+"sub": "Definitive IGT Edition",
+"file": "Red Ball - Definitive Collection/4. IGT Editions/Red & Blue Balls - Definitive IGT Edition.swf",
+"fps": 30.0,
+"mb": 2.9
+},
+{
+"id": "c31",
+"group": "IGT Editions",
+"badge": "IGT",
+"title": "Red & Blue Balls 2 & 3",
+"sub": "IGT Edition",
+"file": "Red Ball - Definitive Collection/4. IGT Editions/Red & Blue Balls 2 & 3 - IGT Edition.swf",
+"fps": 30.0,
+"mb": 9.3
+},
+{
+"id": "c32",
+"group": "Practice Hacks",
+"badge": "PRC",
+"title": "Red Ball",
+"sub": "HUD Hack",
+"file": "Red Ball - Definitive Collection/5. Practice Hacks/Red Ball - HUD Hack.swf",
+"fps": 31.0,
+"mb": 0.6
+},
+{
+"id": "c33",
+"group": "Practice Hacks",
+"badge": "PRC",
+"title": "Red Ball",
+"sub": "Practice Hack",
+"file": "Red Ball - Definitive Collection/5. Practice Hacks/Red Ball - Practice Hack.swf",
+"fps": 31.0,
+"mb": 0.6
+},
+{
+"id": "c34",
+"group": "Practice Hacks",
+"badge": "PRC",
+"title": "Red Ball 2",
+"sub": "Practice Hack",
+"file": "Red Ball - Definitive Collection/5. Practice Hacks/Red Ball 2 - Practice Hack.swf",
+"fps": 30.0,
+"mb": 4.9
+},
+{
+"id": "c35",
+"group": "Practice Hacks",
+"badge": "PRC",
+"title": "Red Ball 3",
+"sub": "Practice Hack",
+"file": "Red Ball - Definitive Collection/5. Practice Hacks/Red Ball 3 - Practice Hack.swf",
+"fps": 30.0,
+"mb": 10.1
+},
+{
+"id": "c36",
+"group": "Practice Hacks",
+"badge": "PRC",
+"title": "Red Ball 4 Vol.1",
+"sub": "Practice Hack",
+"file": "Red Ball - Definitive Collection/5. Practice Hacks/Red Ball 4 Vol.1 - Practice Hack.swf",
+"fps": 30.0,
+"mb": 9.3
+},
+{
+"id": "c37",
+"group": "Practice Hacks",
+"badge": "PRC",
+"title": "Red Ball 4 Vol.2",
+"sub": "Practice Hack",
+"file": "Red Ball - Definitive Collection/5. Practice Hacks/Red Ball 4 Vol.2 - Practice Hack.swf",
+"fps": 30.0,
+"mb": 6.1
+},
+{
+"id": "c38",
+"group": "Practice Hacks",
+"badge": "PRC",
+"title": "Red Ball 4 Vol.3",
+"sub": "Practice Hack",
+"file": "Red Ball - Definitive Collection/5. Practice Hacks/Red Ball 4 Vol.3 - Practice Hack.swf",
+"fps": 30.0,
+"mb": 5.4
+},
+{
+"id": "c39",
+"group": "TAS Hacks",
+"badge": "TAS",
+"title": "Red Ball",
+"sub": "TAS Hack v2.5.6C",
+"file": "Red Ball - Definitive Collection/6. TAS Hacks/Red Ball - TAS Hack v2.5.6C.swf",
+"fps": 31.0,
+"mb": 1.1
+},
+{
+"id": "c40",
+"group": "TAS Hacks",
+"badge": "TAS",
+"title": "Red Ball 2",
+"sub": "TAS Hack v3.9.4",
+"file": "Red Ball - Definitive Collection/6. TAS Hacks/Red Ball 2 - TAS Hack v3.9.4.swf",
+"fps": 30.0,
+"mb": 4.9
+},
+{
+"id": "c41",
+"group": "TAS Hacks",
+"badge": "TAS",
+"title": "Red Ball 3",
+"sub": "TAS Hack v1.4.1",
+"file": "Red Ball - Definitive Collection/6. TAS Hacks/Red Ball 3 - TAS Hack v1.4.1.swf",
+"fps": 30.0,
+"mb": 5.5
+},
+{
+"id": "c42",
+"group": "TAS Hacks",
+"badge": "TAS",
+"title": "Red Ball 4 Vol.1",
+"sub": "TAS Hack v1.5.0",
+"file": "Red Ball - Definitive Collection/6. TAS Hacks/Red Ball 4 Vol.1 - TAS Hack v1.5.0.swf",
+"fps": 30.0,
+"mb": 9.3
+},
+{
+"id": "c43",
+"group": "TAS Hacks",
+"badge": "TAS",
+"title": "Red Ball 4 Vol.2",
+"sub": "TAS Hack v1.0.3",
+"file": "Red Ball - Definitive Collection/6. TAS Hacks/Red Ball 4 Vol.2 - TAS Hack v1.0.3.swf",
+"fps": 30.0,
+"mb": 6.2
+},
+{
+"id": "c44",
+"group": "TAS Hacks",
+"badge": "TAS",
+"title": "Red Ball 4 Vol.3",
+"sub": "TAS Hack v1.0.7",
+"file": "Red Ball - Definitive Collection/6. TAS Hacks/Red Ball 4 Vol.3 - TAS Hack v1.0.7.swf",
+"fps": 30.0,
+"mb": 5.4
+},
+{
+"id": "c45",
+"group": "TAS Hacks",
+"badge": "TAS",
+"title": "Red Ball 5",
+"sub": "TAS Hack v1.0.2",
+"file": "Red Ball - Definitive Collection/6. TAS Hacks/Red Ball 5 - TAS Hack v1.0.2.swf",
+"fps": 60.0,
+"mb": 6.6
+},
+{
+"id": "c46",
+"group": "TAS Hacks",
+"badge": "TAS",
+"title": "Red & Blue Balls",
+"sub": "TAS Hack v2.2.5",
+"file": "Red Ball - Definitive Collection/6. TAS Hacks/Red&Blue Balls - TAS Hack v2.2.5.swf",
+"fps": 30.0,
+"mb": 2.9
+},
+{
+"id": "c47",
+"group": "TAS Hacks",
+"badge": "TAS",
+"title": "Red & Blue Balls 2 & 3",
+"sub": "TAS Hack v1.0.0",
+"file": "Red Ball - Definitive Collection/6. TAS Hacks/Red&Blue Balls 2 & 3 - TAS Hack v1.0.0.swf",
+"fps": 30.0,
+"mb": 9.3
+}
+];
+let custom = null;           // SWF cargado por el usuario
+const all = () => custom ? GAMES.concat([custom]) : GAMES;
+const byId = id => all().find(g => g.id === id);
+
+/* ======================= AJUSTES ======================= */
+const DEFAULTS = {
+  // controles móviles
+  ctrlMode:"auto", ctrlSize:76, ctrlOpacity:70, lefty:false, extras:"basic", haptic:true,
+  // ruffle
+  quality:"high", scaleMode:"showAll", forceScale:true, speed:1, letterbox:"fullscreen", renderer:"auto",
+  autoplay:"on", unmute:"visible", contextMenu: coarse ? "off" : "rightClickOnly", splash:true, volume:100
+};
+let S = Object.assign({}, DEFAULTS);
+try { Object.assign(S, JSON.parse(localStorage.getItem("rbc.settings.v2")||"{}")); } catch(e){}
+if(typeof S.extras==="boolean") S.extras = S.extras ? "basic" : "off";
+const saveS = () => { try{ localStorage.setItem("rbc.settings.v2", JSON.stringify(S)); }catch(e){} };
+
+const UI = {
+  r:[
+    {k:"quality",t:"select",l:"Calidad de render",o:[["low","Baja (más rápido)"],["medium","Media"],["high","Alta"],["best","Máxima"]]},
+    {k:"scaleMode",t:"select",l:"Modo de escala",o:[["showAll","Ajustar (mantiene proporción)"],["noBorder","Llenar (recorta bordes)"],["exactFit","Estirar"],["noScale","Sin escala"]]},
+    {k:"forceScale",t:"check",l:"Forzar modo de escala",s:"Recomendado: evita que el juego se recorte y deje botones fuera de pantalla"},
+    {k:"letterbox",t:"select",l:"Bandas negras (letterbox)",o:[["fullscreen","Solo en pantalla completa"],["on","Siempre"],["off","Nunca"]]},
+    {k:"renderer",t:"select",l:"Renderizador",s:"Cambia a Canvas si ves fallos gráficos",o:[["auto","Automático"],["wgpu-webgl","WebGL (wgpu)"],["webgl","WebGL"],["canvas","Canvas (compatibilidad)"]]},
+    {k:"speed",t:"select",l:"Velocidad del juego",s:"1x = original. Los juegos corren a 30 FPS por diseño: subir los FPS solo los acelera, no los hace más fluidos",o:[["0.5","0.5x (cámara lenta)"],["0.75","0.75x"],["1","1x (original)"],["1.25","1.25x"],["1.5","1.5x"],["2","2x (equivale a 60 FPS)"]]},
+    {k:"autoplay",t:"select",l:"Inicio automático",o:[["on","Siempre"],["auto","Automático del navegador"],["off","Pedir clic para iniciar"]]},
+    {k:"unmute",t:"select",l:"Aviso para activar sonido",o:[["visible","Mostrar"],["hidden","Ocultar"]]},
+    {k:"contextMenu",t:"select",l:"Menú contextual de Ruffle",o:[["off","Desactivado"],["rightClickOnly","Solo clic derecho"],["on","Siempre (incluye pulsación larga)"]]},
+    {k:"splash",t:"check",l:"Pantalla de carga de Ruffle"},
+    {k:"volume",t:"range",l:"Volumen",min:0,max:100,step:5,u:"%",live:true},
+  ],
+  c:[
+    {k:"ctrlMode",t:"select",l:"Controles móviles",o:[["auto","Automático (solo en táctiles)"],["on","Siempre visibles"],["off","Ocultos"]],live:true},
+    {k:"ctrlSize",t:"range",l:"Tamaño de botones",min:48,max:120,step:2,u:"px",live:true},
+    {k:"ctrlOpacity",t:"range",l:"Opacidad",min:20,max:100,step:5,u:"%",live:true},
+    {k:"lefty",t:"check",l:"Modo zurdo",s:"Intercambia movimiento y salto de lado",live:true},
+    {k:"extras",t:"select",l:"Botones extra",s:"Básicos: Espacio, R, P, M · Ampliados: + Z, X, C, Enter, Esc",o:[["off","Ocultos"],["basic","Básicos"],["full","Ampliados"]],live:true},
+    {k:"haptic",t:"check",l:"Vibración al tocar",live:true},
+  ]
+};
+let tab = "r", dirtyRuffle = false;
+
+function renderSettings(){
+  const body = $("#setBody"); body.innerHTML = "";
+  UI[tab].forEach(it=>{
+    const row = document.createElement("div"); row.className="row";
+    const lab = document.createElement("label");
+    lab.innerHTML = it.l + (it.s ? `<small>${it.s}</small>` : "");
+    row.appendChild(lab);
+    let el, val;
+    if(it.t==="select"){
+      el = document.createElement("select");
+      it.o.forEach(([v,t])=>{ const o=document.createElement("option"); o.value=v; o.textContent=t; el.appendChild(o); });
+      el.value = String(S[it.k]);
+    } else if(it.t==="check"){
+      el = document.createElement("input"); el.type="checkbox"; el.checked = !!S[it.k];
+    } else {
+      el = document.createElement("input"); el.type="range"; el.min=it.min; el.max=it.max; el.step=it.step; el.value=S[it.k];
+      val = document.createElement("span"); val.className="val"; val.textContent = S[it.k]+it.u;
+    }
+    el.addEventListener(it.t==="range"?"input":"change", ()=>{
+      S[it.k] = it.t==="check" ? el.checked : it.t==="range" ? Number(el.value) : (it.k==="speed" ? Number(el.value) : el.value);
+      if(val) val.textContent = S[it.k]+it.u;
+      saveS(); applyControlsUI();
+      if(it.k==="volume") applyVolume();
+      if(tab==="r" && !it.live) dirtyRuffle = true;
+      updateHint();
+    });
+    row.appendChild(el); if(val) row.appendChild(val);
+    body.appendChild(row);
+  });
+  updateHint();
+}
+function updateHint(){
+  $("#setHint").textContent = tab==="r"
+    ? (dirtyRuffle && cur ? "Los cambios se aplicarán al cerrar esta ventana (el juego se reiniciará)." : "Los cambios de Ruffle se aplican al iniciar o reiniciar un juego.")
+    : "Los cambios en los controles se aplican al instante.";
+}
+$$("[data-tab]").forEach(b=>b.addEventListener("click",()=>{
+  tab=b.dataset.tab; $$("[data-tab]").forEach(x=>x.classList.toggle("sel",x===b)); renderSettings();
+}));
+$("#setReset").addEventListener("click",()=>{
+  S = Object.assign({}, DEFAULTS); saveS(); dirtyRuffle = (tab==="r"); applyControlsUI(); applyVolume(); renderSettings();
+});
+function openSettings(){ dirtyRuffle=false; renderSettings(); $("#dlgSettings").showModal(); }
+$("#dlgSettings").addEventListener("close",()=>{
+  if(dirtyRuffle && cur && $("#game").classList.contains("active")) startGame(cur);
+  dirtyRuffle=false;
+});
+$$("dialog [data-close]").forEach(b=>b.addEventListener("click",()=>b.closest("dialog").close()));
+$$("dialog").forEach(d=>d.addEventListener("click",e=>{ if(e.target===d) d.close(); }));
+
+/* ======================= MENÚ ======================= */
+let chip = "all";
+function buildMenu(){
+  const list = $("#gameList"); list.innerHTML="";
+  const q = ($("#search").value||"").trim().toLowerCase();
+  const gnames = []; all().forEach(g=>{ if(!gnames.includes(g.group)) gnames.push(g.group); });
+  const ch = $("#chips"); ch.innerHTML="";
+  [["all","Todos",all().length]].concat(gnames.map(n=>[n,n,all().filter(g=>g.group===n).length])).forEach(([k,l,c])=>{
+    const b=document.createElement("button"); b.className="chip"+(chip===k?" sel":""); b.textContent=l+" "+c;
+    b.addEventListener("click",()=>{ chip=k; buildMenu(); }); ch.appendChild(b);
+  });
+  let shown = 0;
+  gnames.forEach(name=>{
+    if(chip!=="all" && chip!==name) return;
+    const items = all().filter(g=>g.group===name && (!q || (g.title+" "+(g.sub||"")+" "+g.group).toLowerCase().includes(q)));
+    if(!items.length) return;
+    const sec = document.createElement("div"); sec.className="group";
+    sec.innerHTML = `<h2>${name}</h2><div class="grid"></div>`;
+    items.forEach(g=>{
+      const b = document.createElement("button"); b.className="card";
+      const bd = g.badge || g.n || "";
+      b.innerHTML = `<span class="dot${bd.length>2?" sm":""}">${bd}</span><span><b>${g.title}</b><small>${g.sub||""}${g.mb?(g.sub?" · ":"")+g.mb+" MB":""}</small></span>`;
+      b.addEventListener("click",()=>openGame(g));
+      sec.querySelector(".grid").appendChild(b); shown++;
+    });
+    list.appendChild(sec);
+  });
+  if(!shown) list.innerHTML = '<p class="note">No hay resultados.</p>';
+  const sel = $("#gSel"); sel.innerHTML="";
+  gnames.forEach(name=>{
+    const og=document.createElement("optgroup"); og.label=name;
+    all().filter(g=>g.group===name).forEach(g=>{ const o=document.createElement("option"); o.value=g.id; o.textContent=g.title+(g.sub?" · "+g.sub:""); og.appendChild(o); });
+    sel.appendChild(og);
+  });
+  const last = lastId(); const c = $("#btnContinue");
+  if(last && byId(last)){ c.hidden=false; c.textContent="▶ Continuar: "+byId(last).title; } else c.hidden=true;
+}
+$("#search").addEventListener("input",()=>buildMenu());
+const lastId = () => { try{return localStorage.getItem("rbc.last");}catch(e){return null;} };
+$("#btnContinue").addEventListener("click",()=>{ const g=byId(lastId()); if(g) openGame(g); });
+$("#btnSettings").addEventListener("click",openSettings);
+$("#gSet").addEventListener("click",openSettings);
+$("#btnAbout").addEventListener("click",()=>$("#dlgAbout").showModal());
+$("#btnLoad").addEventListener("click",()=>$("#fileInput").click());
+$("#fileInput").addEventListener("change",async e=>{
+  const f = e.target.files[0]; if(!f) return;
+  const data = new Uint8Array(await f.arrayBuffer());
+  let fps = 30;
+  try{
+    let h = data.slice(0,64), sig = String.fromCharCode(h[0],h[1],h[2]);
+    if(sig==="CWS" && window.DecompressionStream){
+      const ds = new DecompressionStream("deflate");
+      const out = await new Response(new Blob([data.slice(8)]).stream().pipeThrough(ds)).arrayBuffer();
+      h = new Uint8Array(out.slice(0,32));
+    } else if(sig==="FWS"){ h = data.slice(8,40); } else h = null;
+    if(h){ const n=h[0]>>3, nb=Math.ceil((5+4*n)/8); fps = h[nb+1] + h[nb]/256; }
+  }catch(_){}
+  custom = {id:"custom", fps:Math.round(fps)||30, group:"Tu SWF", n:"★", title:f.name.replace(/\.swf$/i,""), sub:"Cargado desde tu dispositivo", data, mb:+(f.size/1e6).toFixed(1)};
+  buildMenu(); openGame(custom); e.target.value="";
+});
+if(location.protocol==="file:") $("#fileWarn").hidden=false;
+
+/* ======================= NAVEGACIÓN ======================= */
+let cur=null, player=null, paused=false;
+function openGame(g){
+  if(location.hash==="#"+g.id) { route(); } else location.hash = g.id;
+}
+function route(){
+  const id = location.hash.slice(1);
+  const g = id && byId(id);
+  if(g){ startGame(g); }
+  else { stopGame(); show("menu"); buildMenu(); }
+}
+window.addEventListener("hashchange",route);
+function show(id){ $$(".screen").forEach(s=>s.classList.toggle("active",s.id===id)); if(id!=="game"){ $("#barShow").hidden=true; $(".topbar").classList.remove("collapsed"); } }
+$("#gMenu").addEventListener("click",()=>{ location.hash=""; history.length>1 && history.replaceState(null,"",location.pathname+location.search); route(); });
+$("#errMenu").addEventListener("click",()=>$("#gMenu").click());
+$("#errRetry").addEventListener("click",()=>cur&&startGame(cur));
+function step(d){ const a=all(); const i=a.findIndex(g=>g===cur); const n=a[(i+d+a.length)%a.length]; location.hash=n.id; }
+$("#gPrev").addEventListener("click",()=>step(-1));
+$("#gNext").addEventListener("click",()=>step(1));
+$("#gSel").addEventListener("change",e=>{ location.hash=e.target.value; });
+
+/* ======================= RUFFLE ======================= */
+function buildConfig(){
+  const c = {
+    quality:S.quality, scale:S.scaleMode, scaleMode:S.scaleMode, forceScale:S.forceScale, letterbox:S.letterbox,
+    autoplay:S.autoplay, unmuteOverlay:S.unmute, contextMenu:S.contextMenu, splashScreen:S.splash,
+    backgroundColor:"#000000", warnOnUnsupportedContent:true
+  };
+  if(S.renderer!=="auto") c.preferredRenderer = S.renderer;
+  if(S.speed!==1) c.frameRate = Math.max(5,Math.round(((cur&&cur.fps)||30)*S.speed));
+  return c;
+}
+function preflight(g){
+  if(g.data) return Promise.resolve();
+  return fetch(encodeURI(g.file),{method:"HEAD"}).then(r=>{ if(!r.ok) throw new Error("404"); });
+}
+function startGame(g){
+  cur=g; try{localStorage.setItem("rbc.last",g.id);}catch(e){}
+  releaseAll(); destroyPlayer();
+  show("game"); $("#gSel").value=g.id; paused=false; $("#gPause").textContent="⏸";
+  $("#error").classList.remove("show"); setLoading(true,"Cargando "+g.title+"…");
+  applyControlsUI();
+  const R = window.RufflePlayer && window.RufflePlayer.newest && window.RufflePlayer.newest();
+  if(!R) return fail("Ruffle no se cargó. Comprueba que la carpeta <code>ruffle/</code> está junto a <code>index.html</code> y que sirves la página por http(s).");
+  const _g=g; preflight(g).then(()=>{ if(cur===_g) boot(R,g); }).catch(()=>{ if(cur===_g) fail("No se encontró <code>"+g.file+"</code>.<br>Pon la carpeta <code>Red Ball - Definitive Collection</code> junto a <code>index.html</code> y sirve la página por http(s)."); });
+}
+function boot(R,g){
+  try{
+    player = R.createPlayer(); player.className="rp";
+    $("#stage").insertBefore(player,$("#loading"));
+    const src = g.data ? {data:g.data} : {url:encodeURI(g.file)};
+    const p = player.load(Object.assign(src, buildConfig()));
+    const mine = player;
+    Promise.resolve(p).then(()=>{ if(mine!==player) return; setLoading(false); applyVolume(); }).catch(err=>{ if(mine===player) fail("Ruffle devolvió un error al abrir <code>"+(g.file||g.title)+"</code>:<br><code>"+String(err&&err.message||err)+"</code>"); });
+    setTimeout(()=>{ if(mine===player) setLoading(false); }, 20000);
+  }catch(err){ fail(String(err&&err.message||err)); }
+}
+function destroyPlayer(){ if(player){ try{player.remove();}catch(e){} player=null; } }
+function stopGame(){ releaseAll(); destroyPlayer(); cur=null; setLoading(false); if(document.fullscreenElement) document.exitFullscreen&&document.exitFullscreen(); }
+function setLoading(on,t){ $("#loading").classList.toggle("show",on); if(t) $("#loadingTxt").textContent=t; }
+function fail(html){ setLoading(false); $("#errorTxt").innerHTML = html + (location.protocol==="file:" ? "<br><br>Estás en <code>file://</code>: sirve la carpeta con un servidor web." : ""); $("#error").classList.add("show"); }
+function applyVolume(){ try{ if(player) player.volume = S.volume/100; }catch(e){} }
+
+$("#gPause").addEventListener("click",()=>{
+  if(!player) return;
+  try{ paused ? player.play() : player.pause(); paused=!paused; $("#gPause").textContent = paused?"▶":"⏸"; }catch(e){}
+});
+$("#gFull").addEventListener("click",async ()=>{
+  const el=$("#game");
+  try{
+    if(document.fullscreenElement||document.webkitFullscreenElement){ (document.exitFullscreen||document.webkitExitFullscreen).call(document); }
+    else {
+      await (el.requestFullscreen||el.webkitRequestFullscreen).call(el);
+      try{ await screen.orientation.lock("landscape"); }catch(e){}
+    }
+  }catch(e){}
+});
+
+function setBar(collapsed){
+  $(".topbar").classList.toggle("collapsed",collapsed);
+  $("#barShow").hidden = !collapsed || !$("#game").classList.contains("active");
+}
+$("#gBar").addEventListener("click",()=>setBar(true));
+$("#barShowBtn").addEventListener("click",()=>setBar(false));
+$("#floatSet").addEventListener("click",openSettings);
+
+/* ======================= CONTROLES MÓVILES ======================= */
+const KEYS = {
+  left :{key:"ArrowLeft", code:"ArrowLeft", kc:37},
+  up   :{key:"ArrowUp",   code:"ArrowUp",   kc:38},
+  right:{key:"ArrowRight",code:"ArrowRight",kc:39},
+  down :{key:"ArrowDown", code:"ArrowDown", kc:40},
+  space:{key:" ",         code:"Space",     kc:32},
+  r    :{key:"r",         code:"KeyR",      kc:82},
+  p    :{key:"p",         code:"KeyP",      kc:80},
+  m    :{key:"m",         code:"KeyM",      kc:77},
+  z    :{key:"z",         code:"KeyZ",      kc:90},
+  x    :{key:"x",         code:"KeyX",      kc:88},
+  c    :{key:"c",         code:"KeyC",      kc:67},
+  enter:{key:"Enter",     code:"Enter",     kc:13},
+  esc  :{key:"Escape",    code:"Escape",    kc:27},
+};
+const held = new Map();   // nombre -> botón
+function keyTarget(){
+  if(!player) return window;
+  return (player.shadowRoot && player.shadowRoot.querySelector("canvas")) || player;
+}
+function sendKey(type,name){
+  const k = KEYS[name]; if(!k) return;
+  const ev = new KeyboardEvent(type,{key:k.key,code:k.code,keyCode:k.kc,which:k.kc,bubbles:true,cancelable:true,composed:true});
+  if(ev.keyCode!==k.kc){ try{ Object.defineProperty(ev,"keyCode",{get:()=>k.kc}); Object.defineProperty(ev,"which",{get:()=>k.kc}); }catch(e){} }
+  keyTarget().dispatchEvent(ev);
+}
+function press(name,btn){
+  if(held.has(name)) return;
+  held.set(name,btn); btn.classList.add("on");
+  try{ player && player.focus(); }catch(e){}
+  sendKey("keydown",name);
+  if(S.haptic && navigator.vibrate) navigator.vibrate(8);
+}
+function release(name){
+  const btn = held.get(name); if(!btn) return;
+  held.delete(name); btn.classList.remove("on"); sendKey("keyup",name);
+}
+function releaseAll(){ [...held.keys()].forEach(release); }
+
+$$("#controls .kb").forEach(btn=>{
+  const name = btn.dataset.k;
+  btn.addEventListener("pointerdown",e=>{ e.preventDefault(); try{btn.releasePointerCapture(e.pointerId);}catch(_){} press(name,btn); });
+  btn.addEventListener("pointerenter",e=>{ if(e.buttons) press(name,btn); });   // deslizar de ◀ a ▶
+  ["pointerup","pointercancel","pointerleave"].forEach(t=>btn.addEventListener(t,()=>release(name)));
+  btn.addEventListener("contextmenu",e=>e.preventDefault());
+});
+window.addEventListener("blur",releaseAll);
+document.addEventListener("visibilitychange",releaseAll);
+
+function controlsVisible(){ return S.ctrlMode==="on" || (S.ctrlMode==="auto" && coarse); }
+function applyControlsUI(){
+  const c = $("#controls"), root=document.documentElement.style;
+  root.setProperty("--cs", S.ctrlSize+"px"); root.setProperty("--op", S.ctrlOpacity/100);
+  c.classList.toggle("lefty",S.lefty); c.classList.toggle("noextras",S.extras==="off"); c.classList.toggle("fullx",S.extras==="full");
+  const vis = controlsVisible(); c.hidden = !vis; if(!vis) releaseAll();
+  $("#gCtrl").classList.toggle("on",vis);
+}
+$("#gCtrl").addEventListener("click",()=>{ S.ctrlMode = controlsVisible() ? "off" : "on"; saveS(); applyControlsUI(); if(tab==="c") renderSettings(); });
+
+/* evita que las flechas/espacio muevan la página mientras juegas */
+window.addEventListener("keydown",e=>{
+  if(!$("#game").classList.contains("active")) return;
+  if(/^(INPUT|SELECT|TEXTAREA)$/.test((e.target||{}).tagName)) return;
+  if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key)) e.preventDefault();
+},{passive:false});
+document.addEventListener("dblclick",e=>{ if(e.target.closest(".controls")) e.preventDefault(); });
+
+/* ======================= INICIO ======================= */
+applyControlsUI(); buildMenu(); route();
+})();
+</script>
+</body>
+</html>
