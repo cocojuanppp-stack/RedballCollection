@@ -1,0 +1,27 @@
+RED BALL DEFINITIVE - pagina web con Ruffle
+===========================================
+Estructura final (todo en la MISMA carpeta):
+
+  index.html
+  ruffle/                                  (Ruffle 0.8.0, incluido)
+  extras/classic/  extras/60fps/           (incluidos: pack clasico y versiones 60 FPS)
+  Red Ball - Definitive Collection/        <-- TU copia descomprimida de la coleccion (no va en este zip)
+
+Pasos:
+ 1. Descomprime este zip.
+ 2. Copia dentro la carpeta "Red Ball - Definitive Collection" (con ese nombre exacto) de tu zip de la coleccion.
+ 3. Sirve la carpeta por http(s):
+      - GitHub Pages / Netlify / Cloudflare Pages: sube todo tal cual.
+      - PC: python3 -m http.server 8000  ->  http://localhost:8000
+      - Android: una app de "HTTP Server" apuntando a la carpeta, o Termux + python.
+    Abierta como archivo (file://) el navegador bloquea la carga de SWF.
+
+Contenido del menu: Clasicos, Experimental 60 FPS, Tournament Editions, Juegos extra (Hero y RB5),
+Mods, IGT Editions, Practice Hacks y TAS Hacks. Tambien: buscador, filtros por categoria,
+selector de juego en partida, controles moviles (basicos o ampliados con Z/X/C/Enter/Esc) y
+configuracion de Ruffle.
+
+Para agregar mas SWF: edita el arreglo GAMES al inicio del <script> de index.html.
+
+Creditos: Red Ball (Eugene Fedoseev, FDG Entertainment, Mid Atlantic Engineering). Pack clasico: Tyler Dela Cerna
+(solo uso personal). Red Ball Definitive Collection: Maximum y la comunidad. Ruffle: MIT / Apache-2.0.
